@@ -19,8 +19,7 @@ async function prioridadeValida(idprioridade, idAtual = null) {
   return prioridade.ativo || prioridade.id === idAtual;
 }
 
-// Compatibilidade: clientes antigos ainda enviam o texto 'prioridade' ('alta', 'media'...).
-// Converte para o id; texto desconhecido vira NaN e é recusado por prioridadeValida.
+// Aceita também a prioridade por nome enviada por clientes antigos.
 async function idPrioridadeDoCorpo(body) {
   if (body.idprioridade !== undefined || typeof body.prioridade !== 'string')
     return body.idprioridade;

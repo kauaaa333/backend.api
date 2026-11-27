@@ -1,7 +1,7 @@
 require("dotenv").config({ quiet: true });
 const { PrismaClient } = require("@prisma/client");
 
-// Uma única instância por processo; nunca abrir um pool por requisição.
+// Reutiliza a conexão entre requisições.
 const url = new URL(process.env.DATABASE_URL);
 if (!url.searchParams.has("connection_limit"))
   url.searchParams.set("connection_limit", "5");

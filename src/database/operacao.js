@@ -1,5 +1,4 @@
-// update/delete do Prisma lançam P2025 quando o registro não existe mais.
-// O controller conserva a mensagem 404 específica da entidade.
+// P2025 vira null para o controller responder o 404 da entidade.
 module.exports = async function registroOuNull(operacao) {
   try {
     return await operacao();

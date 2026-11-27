@@ -1,7 +1,7 @@
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 
-// A consulta de sessão existe no produto real. Só ela é simulada aqui.
+// Simula a consulta de sessão sem substituir a verificação do JWT.
 jest.mock('../src/models/usuario.model', () => ({
   buscarParaSessao: jest.fn(),
 }));
@@ -67,29 +67,24 @@ describe('rotas sem banco', () => {
     expect(r.status).toBe(415);
     expect(usuarios.buscarParaSessao).not.toHaveBeenCalled();
   });
-  // Protege a montagem do autenticar na rota de prioridades.
   test('prioridades sem token respondem 401', async () => {
     expect((await request(app).get('/prioridades')).status).toBe(401);
   });
-  // Exercita a verificação da assinatura, sem simular jwt.verify.
   test('token com outra chave é recusado', async () => {
     const falso = jwt.sign({ id: 1, versaoUsuarios: 'neon-v1' }, 'outra-chave');
     expect((await request(app).get('/tarefas').set('Authorization', 'Bearer ' + falso)).status).toBe(401);
     expect(usuarios.buscarParaSessao).not.toHaveBeenCalled();
   });
-  // Confere o único campo obrigatório do contrato atual.
   test('body vazio retorna os detalhes dos campos obrigatórios', async () => {
     const r = await request(app).post('/tarefas').set('Authorization', 'Bearer ' + token).send({});
     expect(r.status).toBe(400);
     expect(r.body.erro.detalhes).toEqual(["O campo 'texto' é obrigatório"]);
   });
-  // Protege a aplicação do enum da coluna na rota, não só na função validar.
   test('coluna fora do enum retorna 400 com detalhe', async () => {
     const r = await request(app).post('/tarefas').set('Authorization', 'Bearer ' + token).send({ texto: 'Estudar', coluna: 'feito' });
     expect(r.status).toBe(400);
     expect(r.body.erro.detalhes).toEqual(["O campo 'coluna' deve ser um de: afazer, andamento, concluido"]);
   });
-  // Token não cria uma rota inexistente.
   test('rota inexistente com token também retorna 404', async () => {
     const r = await request(app).get('/rota/que/nao/existe').set('Authorization', 'Bearer ' + token);
     expect(r.status).toBe(404);

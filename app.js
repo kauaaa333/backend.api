@@ -48,8 +48,7 @@ app.use(logger);
 app.get('/', (_req, res) => res.json({ mensagem: 'TaskFlow API funcionando!' }));
 
 app.get('/docs/openapi.json', (req, res) => res.json(openapi));
-// Referências estáticas explícitas permitem que o empacotador serverless inclua
-// estes arquivos; express.static com diretório dinâmico não basta na Vercel.
+// Caminhos explícitos para incluir os arquivos do Swagger no deploy.
 const arquivosSwagger = {
   'swagger-ui.css': require.resolve('swagger-ui-dist/swagger-ui.css'),
   'swagger-ui-bundle.js': require.resolve('swagger-ui-dist/swagger-ui-bundle.js'),
@@ -58,8 +57,7 @@ const arquivosSwagger = {
   'favicon-32x32.png': require.resolve('swagger-ui-dist/favicon-32x32.png'),
 };
 for (const [nome, arquivo] of Object.entries(arquivosSwagger)) {
-  // A raiz do workspace Windows contém .vscode-shared. A opção vale somente
-  // para estes caminhos fixos de dependências, nunca para entrada do usuário.
+  // dotfiles permite servir dependências dentro de .vscode-shared no Windows.
   app.get(`/docs/${nome}`, (req, res) => res.sendFile(arquivo, { dotfiles: 'allow' }));
 }
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi, {
